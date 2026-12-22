@@ -65,4 +65,9 @@ describe("domain rules", () => {
     expect(isActivationCode("ABCD-1234")).toBe(true);
     expect(isActivationCode("short")).toBe(false);
   });
+
+  it("returns English copy when locale is en", () => {
+    expect(profileStateLabel(active, "en")).toBe("Active");
+    expect(esimError("NETWORK", "en").title).toBe("Network unavailable");
+  });
 });

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useState } from "react";
 import {
   Button,
   Card,
@@ -8,128 +8,83 @@ import {
   ProfileList,
   TextField,
   isActivationCode,
-  parseEsimError,
-  type EsimProfile,
   type OperationKind,
-  type OperationPhase,
-  type ProfileListStatus,
 } from "@hks/ui";
-import { MockEsimSdk, type DemoScene } from "../mockSdk";
+import { DEMO_COPY } from "../i18n";
+import { useDemoStore } from "../store";
 
 export function ConsolePage() {
-  const sdk = useMemo(() => new MockEsimSdk("ready"), []);
-  const [scene, setScene] = useState<DemoScene>("ready");
-  const [listStatus, setListStatus] = useState<ProfileListStatus>({
-    kind: "loading",
-  });
-  const [selectedId, setSelectedId] = useState<string>();
-  const [phase, setPhase] = useState<OperationPhase>({ status: "idle" });
+  const store = useDemoStore();
+  const copy = DEMO_COPY[store.locale];
   const [activationCode, setActivationCode] = useState("DEMO-CODE-01");
   const [codeError, setCodeError] = useState<string>();
-  const [failNext, setFailNext] = useState(false);
 
   const selected =
-    listStatus.kind === "ready"
-      ? listStatus.profiles.find((profile) => profile.id === selectedId)
+    store.listStatus.kind === "ready"
+      ? store.listStatus.profiles.find((profile) => profile.id === store.selectedId)
       : undefined;
 
-  async function load(nextScene: DemoScene) {
-    sdk.setScene(nextScene);
-    setScene(nextScene);
-    setListStatus({ kind: "loading" });
-    setPhase({ status: "idle" });
-    try {
-      const profiles = await sdk.listProfiles();
-      setListStatus({ kind: "ready", profiles });
-      setSelectedId(profiles.find((profile) => profile.active)?.id ?? profiles[0]?.id);
-    } catch (error) {
-      setListStatus({ kind: "error", error: parseEsimError(error) });
-    }
+  function request(kind: OperationKind) {
+    setPhaseConfirm(kind);
   }
 
-  useEffect(() => {
-    void load("ready");
-  }, []);
-
-  function request(kind: OperationKind, profile?: EsimProfile) {
-    setPhase({ status: "confirming", kind, profileId: profile?.id });
-  }
-
-  async function confirm() {
-    if (phase.status !== "confirming") {
-      return;
-    }
-    const { kind, profileId } = phase;
-    setPhase({ status: "running", kind, profileId });
-    sdk.failNext = failNext;
-    setFailNext(false);
-    try {
-      let profiles: EsimProfile[];
-      if (kind === "download") {
-        profiles = await sdk.download(activationCode);
-      } else if (!profileId) {
-        throw parseEsimError("PROFILE_NOT_FOUND");
-      } else if (kind === "enable") {
-        profiles = await sdk.enable(profileId);
-      } else if (kind === "disable") {
-        profiles = await sdk.disable(profileId);
-      } else {
-        profiles = await sdk.switchTo(profileId);
-      }
-      setListStatus({ kind: "ready", profiles });
-      setPhase({ status: "succeeded", kind });
-    } catch (error) {
-      setPhase({ status: "failed", kind, error: parseEsimError(error) });
-    }
+  function setPhaseConfirm(kind: OperationKind) {
+    store.setPhase({
+      status: "confirming",
+      kind,
+      profileId: kind === "download" ? undefined : selected?.id,
+    });
   }
 
   function requestDownload() {
     if (!isActivationCode(activationCode)) {
-      setCodeError("激活码需为 8 到 64 位字母、数字或连字符。");
+      setCodeError(copy.activationHint);
       return;
     }
     setCodeError(undefined);
-    request("download");
+    setPhaseConfirm("download");
   }
 
-  const busy = phase.status === "running" || phase.status === "confirming";
+  const busy =
+    store.phase.status === "running" || store.phase.status === "confirming";
 
   return (
     <div className="demo-grid">
       <Card>
         <div className="demo-toolbar">
-          <h2>码号列表</h2>
+          <h2>{copy.profiles}</h2>
           <div className="demo-scene">
             <Button
-              variant={scene === "ready" ? "primary" : "secondary"}
-              onClick={() => void load("ready")}
+              variant={store.scene === "ready" ? "primary" : "secondary"}
+              onClick={() => void store.load("ready")}
             >
-              正常列表
+              {copy.ready}
             </Button>
             <Button
-              variant={scene === "empty" ? "primary" : "secondary"}
-              onClick={() => void load("empty")}
+              variant={store.scene === "empty" ? "primary" : "secondary"}
+              onClick={() => void store.load("empty")}
             >
-              空列表
+              {copy.empty}
             </Button>
             <Button
-              variant={scene === "load-failed" ? "primary" : "secondary"}
-              onClick={() => void load("load-failed")}
+              variant={store.scene === "load-failed" ? "primary" : "secondary"}
+              onClick={() => void store.load("load-failed")}
             >
-              加载失败
+              {copy.loadFailed}
             </Button>
           </div>
         </div>
         <ProfileList
-          status={listStatus}
-          selectedId={selectedId}
-          onSelect={(profile) => setSelectedId(profile.id)}
+          status={store.listStatus}
+          selectedId={store.selectedId}
+          locale={store.locale}
+          onSelect={(profile) => store.setSelectedId(profile.id)}
         />
       </Card>
 
       <div className="demo-side">
         <Card>
-          <h2>当前操作</h2>
+          <h2>{copy.actions}</h2>
           {selected ? (
             <>
               <p className="demo-selected">
@@ -138,18 +93,19 @@ export function ConsolePage() {
               <ProfileActions
                 profile={selected}
                 busy={busy}
-                onOperate={(kind) => request(kind, selected)}
+                locale={store.locale}
+                onOperate={request}
               />
             </>
           ) : (
-            <p>先选择一张码号。</p>
+            <p>{copy.pickProfile}</p>
           )}
         </Card>
 
         <Card>
-          <h2>下载码号</h2>
+          <h2>{copy.download}</h2>
           <TextField
-            label="激活码"
+            label={copy.activation}
             value={activationCode}
             error={codeError}
             onChange={(event) => {
@@ -159,32 +115,33 @@ export function ConsolePage() {
           />
           <div className="demo-download">
             <Button disabled={busy} onClick={requestDownload}>
-              下载
+              {store.locale === "zh" ? "下载" : "Download"}
             </Button>
           </div>
         </Card>
 
         <Card>
-          <h2>支持复现</h2>
+          <h2>{copy.support}</h2>
           <label className="demo-check">
             <input
               type="checkbox"
-              checked={failNext}
-              onChange={(event) => setFailNext(event.target.checked)}
+              checked={store.failNext}
+              onChange={(event) => store.setFailNext(event.target.checked)}
             />
-            下次操作失败
+            {copy.failNext}
           </label>
-          <p>打开后执行一次操作，可稳定看到网络失败反馈。</p>
+          <p>{copy.failNextHint}</p>
         </Card>
 
-        <OperationFeedback phase={phase} />
+        <OperationFeedback phase={store.phase} locale={store.locale} />
       </div>
 
       <OperationConfirmDialog
-        phase={phase}
+        phase={store.phase}
         profile={selected}
-        onCancel={() => setPhase({ status: "idle" })}
-        onConfirm={() => void confirm()}
+        locale={store.locale}
+        onCancel={() => store.setPhase({ status: "idle" })}
+        onConfirm={() => void store.runConfirmed(activationCode)}
       />
     </div>
   );

@@ -20,11 +20,13 @@ export {
 } from "./esim";
 export {
   OPERATION_COPY,
+  UI_COPY,
   canDisable,
   canEnable,
   canSwitch,
   esimError,
   isActivationCode,
+  operationCopy,
   parseEsimError,
   parseIccid,
   parseProfileId,
@@ -35,6 +37,7 @@ export type {
   EsimErrorCode,
   EsimProfile,
   Iccid,
+  Locale,
   OperationKind,
   OperationPhase,
   ProfileId,
