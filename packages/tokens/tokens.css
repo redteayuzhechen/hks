@@ -1,0 +1,27 @@
+:root {
+  --hks-bg: #f3f5f7;
+  --hks-surface: #ffffff;
+  --hks-ink: #14202b;
+  --hks-muted: #5c6b76;
+  --hks-line: #d5dee5;
+  --hks-brand: #b42318;
+  --hks-brand-ink: #ffffff;
+  --hks-ok: #0f7b4c;
+  --hks-ok-bg: #e7f6ee;
+  --hks-warn: #9a6700;
+  --hks-warn-bg: #fff6e0;
+  --hks-danger: #b42318;
+  --hks-danger-bg: #fdecea;
+  --hks-focus: #1d4e89;
+  --hks-space-xs: 4px;
+  --hks-space-sm: 8px;
+  --hks-space-md: 12px;
+  --hks-space-lg: 16px;
+  --hks-space-xl: 24px;
+  --hks-space-xxl: 32px;
+  --hks-radius-sm: 6px;
+  --hks-radius-md: 10px;
+  --hks-radius-lg: 16px;
+  --hks-font-sans: "Segoe UI", "PingFang SC", "Noto Sans SC", sans-serif;
+  --hks-font-mono: "Cascadia Mono", "Consolas", monospace;
+}

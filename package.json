@@ -1,0 +1,14 @@
+{
+  "name": "hks",
+  "private": true,
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "dev": "npm run dev -w @hks/demo",
+    "build": "npm run build -w @hks/ui && npm run build -w @hks/demo",
+    "test": "npm run test -w @hks/ui",
+    "verify": "node scripts/verify.mjs"
+  }
+}
