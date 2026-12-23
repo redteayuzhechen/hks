@@ -1,9 +1,10 @@
 import { spawnSync } from "node:child_process";
 import { mkdtempSync, readdirSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { dirname, join } from "node:path";
+import { join } from "node:path";
+import { resolveNpmCli } from "./npm-cli.mjs";
 
-const npmCli = join(dirname(process.execPath), "node_modules", "npm", "bin", "npm-cli.js");
+const npmCli = resolveNpmCli();
 const root = process.cwd();
 const packDir = mkdtempSync(join(tmpdir(), "hks-pack-"));
 const smokeDir = mkdtempSync(join(tmpdir(), "hks-smoke-"));

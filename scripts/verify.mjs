@@ -1,7 +1,7 @@
 import { spawnSync } from "node:child_process";
-import { dirname, join } from "node:path";
+import { resolveNpmCli } from "./npm-cli.mjs";
 
-const npmCli = join(dirname(process.execPath), "node_modules", "npm", "bin", "npm-cli.js");
+const npmCli = resolveNpmCli();
 
 function run(args) {
   const result = spawnSync(process.execPath, [npmCli, ...args], { stdio: "inherit" });

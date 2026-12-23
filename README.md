@@ -21,7 +21,9 @@ npm install
 npm run dev
 ```
 
-标准 Demo 默认是 `http://localhost:5173/`。
+公网 Demo：https://redteayuzhechen.github.io/hks/
+
+本地启动后，标准 Demo 默认是 `http://localhost:5173/`。
 
 第二个消费方：
 
@@ -29,7 +31,11 @@ npm run dev
 npm run dev:integration
 ```
 
-默认是 `http://localhost:5174/`。
+公网地址：https://redteayuzhechen.github.io/hks/integration/
+
+本地默认是 `http://localhost:5174/`。
+
+代码仓库：https://github.com/redteayuzhechen/hks
 
 ## 校验
 
