@@ -31,7 +31,17 @@ export {
   parseIccid,
   parseProfileId,
   profileStateLabel,
+  completeSteps,
+  failSteps,
+  startSteps,
+  stepLabel,
+  stepStatusLabel,
+  stepsFor,
+  ESIM_ERROR_CODES,
+  mapHostErrorCode,
 } from "./domain";
+export { useEsimOperation } from "./headless";
+export type { EsimSdkAdapter, OperationProgress } from "./headless";
 export type {
   EsimError,
   EsimErrorCode,
@@ -40,6 +50,9 @@ export type {
   Locale,
   OperationKind,
   OperationPhase,
+  OperationStep,
+  OperationStepId,
+  OperationStepStatus,
   ProfileId,
   ProfileListStatus,
   ProfileState,

@@ -1,0 +1,122 @@
+{
+  "operations": {
+    "zh": {
+      "enable": {
+        "verb": "启用",
+        "confirmTitle": "确认启用码号",
+        "confirmBody": "启用后，这张码号可以承载业务流量。",
+        "success": "码号已启用。"
+      },
+      "disable": {
+        "verb": "停用",
+        "confirmTitle": "确认停用码号",
+        "confirmBody": "停用后，这张码号不再承载业务流量。",
+        "success": "码号已停用。"
+      },
+      "switch": {
+        "verb": "切换",
+        "confirmTitle": "确认切换码号",
+        "confirmBody": "切换后，当前在用卡会停用，目标码号会成为在用卡。",
+        "success": "已切换到目标码号。"
+      },
+      "download": {
+        "verb": "下载",
+        "confirmTitle": "确认下载码号",
+        "confirmBody": "下载会把新码号写入当前设备，写入后默认停用。",
+        "success": "码号已下载。"
+      }
+    },
+    "en": {
+      "enable": {
+        "verb": "Enable",
+        "confirmTitle": "Enable this profile?",
+        "confirmBody": "After enable, this profile can carry service traffic.",
+        "success": "Profile enabled."
+      },
+      "disable": {
+        "verb": "Disable",
+        "confirmTitle": "Disable this profile?",
+        "confirmBody": "After disable, this profile no longer carries service traffic.",
+        "success": "Profile disabled."
+      },
+      "switch": {
+        "verb": "Switch",
+        "confirmTitle": "Switch to this profile?",
+        "confirmBody": "The current profile will be disabled, and the target profile will become active.",
+        "success": "Switched to the target profile."
+      },
+      "download": {
+        "verb": "Download",
+        "confirmTitle": "Download this profile?",
+        "confirmBody": "Download writes a new profile to the device. It stays disabled after download.",
+        "success": "Profile downloaded."
+      }
+    }
+  },
+  "ui": {
+    "zh": {
+      "loadingProfiles": "正在加载码号列表",
+      "emptyTitle": "还没有码号",
+      "emptyDetail": "当前设备上没有可管理的 eSIM 码号。下载一张码号后会出现在这里。",
+      "retry": "重试",
+      "cancel": "取消",
+      "confirmPrefix": "确认",
+      "errorCode": "错误码",
+      "targetProfile": "目标码号",
+      "runningPrefix": "正在",
+      "runningSuffix": "码号",
+      "done": "操作完成",
+      "switchTo": "切换到此卡",
+      "enable": "启用",
+      "disable": "停用",
+      "active": "当前在用",
+      "enabled": "已启用",
+      "disabled": "已停用",
+      "closeDialog": "关闭弹窗",
+      "progressTitle": "操作进度",
+      "stepDispatch": "下发指令",
+      "stepAuthenticate": "运营商鉴权",
+      "stepDownload": "下载配置",
+      "stepWrite": "写卡激活",
+      "stepRoute": "切换路由",
+      "stepRefresh": "刷新列表",
+      "stepPending": "等待",
+      "stepRunning": "进行中",
+      "stepDone": "完成",
+      "stepFailed": "失败",
+      "busy": "处理中"
+    },
+    "en": {
+      "loadingProfiles": "Loading profiles",
+      "emptyTitle": "No profiles yet",
+      "emptyDetail": "This device has no manageable eSIM profiles. Download one to see it here.",
+      "retry": "Retry",
+      "cancel": "Cancel",
+      "confirmPrefix": "Confirm ",
+      "errorCode": "Error code",
+      "targetProfile": "Target profile",
+      "runningPrefix": "",
+      "runningSuffix": " in progress",
+      "done": "Operation complete",
+      "switchTo": "Switch to this profile",
+      "enable": "Enable",
+      "disable": "Disable",
+      "active": "Active",
+      "enabled": "Enabled",
+      "disabled": "Disabled",
+      "closeDialog": "Close dialog",
+      "progressTitle": "Operation progress",
+      "stepDispatch": "Send command",
+      "stepAuthenticate": "Carrier authentication",
+      "stepDownload": "Download profile",
+      "stepWrite": "Write and activate",
+      "stepRoute": "Switch route",
+      "stepRefresh": "Refresh list",
+      "stepPending": "Waiting",
+      "stepRunning": "In progress",
+      "stepDone": "Done",
+      "stepFailed": "Failed",
+      "busy": "Working"
+    }
+  }
+}

@@ -14,8 +14,11 @@ import {
   TextField,
   UI_COPY,
   esimError,
+  failSteps,
   parseIccid,
   parseProfileId,
+  startSteps,
+  completeSteps,
   type EsimProfile,
 } from "@hks/ui";
 import { useDemoStore } from "../store";
@@ -61,7 +64,10 @@ export function CatalogPage() {
 
       <Card>
         <h2>{zh ? "输入与反馈" : "Input and feedback"}</h2>
-        <TextField label={zh ? "激活码" : "Activation code"} defaultValue="DEMO-CODE-01" />
+        <TextField
+          label={zh ? "激活码" : "Activation code"}
+          defaultValue="LPA:1$smdp.example.com$HKS-DEMO-01"
+        />
         <div className="catalog-stack">
           <Spinner label={zh ? "加载中" : "Loading"} />
           <Alert tone="ok" title={ui.done}>
@@ -84,14 +90,35 @@ export function CatalogPage() {
       <Card>
         <h2>{zh ? "操作反馈" : "Operation feedback"}</h2>
         <div className="catalog-stack">
-          <OperationFeedback phase={{ status: "running", kind: "switch" }} locale={locale} />
-          <OperationFeedback phase={{ status: "succeeded", kind: "enable" }} locale={locale} />
+          <OperationFeedback
+            phase={{
+              status: "running",
+              kind: "switch",
+              steps: startSteps("switch").map((step, index) =>
+                index === 0
+                  ? { ...step, status: "done" }
+                  : index === 1
+                    ? { ...step, status: "running" }
+                    : step,
+              ),
+            }}
+            locale={locale}
+          />
+          <OperationFeedback
+            phase={{
+              status: "succeeded",
+              kind: "enable",
+              steps: completeSteps(startSteps("enable")),
+            }}
+            locale={locale}
+          />
           <OperationFeedback
             locale={locale}
             phase={{
               status: "failed",
               kind: "download",
               error: esimError("DOWNLOAD_REJECTED", locale),
+              steps: failSteps(startSteps("download")),
             }}
           />
         </div>

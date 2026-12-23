@@ -9,8 +9,10 @@ import {
 } from "./esim";
 import {
   esimError,
+  failSteps,
   parseIccid,
   parseProfileId,
+  startSteps,
   type EsimProfile,
 } from "./domain";
 
@@ -40,6 +42,19 @@ describe("ProfileList", () => {
     );
     expect(screen.getByText("码号列表加载失败")).toBeInTheDocument();
     expect(screen.getByText("错误码 LOAD_FAILED")).toBeInTheDocument();
+  });
+
+  it("retries from the error panel", async () => {
+    const user = userEvent.setup();
+    const onRetry = vi.fn();
+    render(
+      <ProfileList
+        status={{ kind: "error", error: esimError("LOAD_FAILED") }}
+        onRetry={onRetry}
+      />,
+    );
+    await user.click(screen.getByRole("button", { name: "重试" }));
+    expect(onRetry).toHaveBeenCalledTimes(1);
   });
 
   it("lets the user select a profile", async () => {
@@ -113,10 +128,30 @@ describe("OperationFeedback", () => {
           status: "failed",
           kind: "switch",
           error: esimError("SWITCH_BLOCKED"),
+          steps: failSteps(startSteps("switch")),
         }}
       />,
     );
     expect(screen.getByText("无法切卡")).toBeInTheDocument();
     expect(screen.getByText("确认目标码号可用后重试。")).toBeInTheDocument();
+    expect(screen.getByText("下发指令")).toBeInTheDocument();
+    expect(screen.getByText("失败")).toBeInTheDocument();
+  });
+
+  it("shows switch progress steps while running", () => {
+    render(
+      <OperationFeedback
+        phase={{
+          status: "running",
+          kind: "switch",
+          steps: startSteps("switch"),
+        }}
+      />,
+    );
+    expect(screen.getByText("正在切换码号")).toBeInTheDocument();
+    expect(screen.getByText("下发指令")).toBeInTheDocument();
+    expect(screen.getByText("运营商鉴权")).toBeInTheDocument();
+    expect(screen.getByText("切换路由")).toBeInTheDocument();
+    expect(screen.getByRole("progressbar")).toHaveAttribute("aria-valuenow", "0");
   });
 });

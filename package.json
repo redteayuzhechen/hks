@@ -7,8 +7,11 @@
   ],
   "scripts": {
     "dev": "npm run dev -w @hks/demo",
-    "build": "npm run build -w @hks/ui && npm run build -w @hks/demo",
+    "dev:integration": "npm run build -w @hks/ui && npm run dev -w @hks/integration-demo",
+    "build": "npm run build -w @hks/ui && npm run build -w @hks/demo && npm run build -w @hks/integration-demo",
     "test": "npm run test -w @hks/ui",
+    "typecheck": "npm run typecheck -w @hks/ui",
+    "pack:smoke": "node scripts/pack-smoke.mjs",
     "verify": "node scripts/verify.mjs"
   }
 }

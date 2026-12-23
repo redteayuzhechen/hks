@@ -1,14 +1,18 @@
 import { describe, expect, it } from "vitest";
 import {
+  advanceSteps,
   canDisable,
   canEnable,
   canSwitch,
   esimError,
+  failSteps,
   isActivationCode,
   parseEsimError,
   parseIccid,
   parseProfileId,
   profileStateLabel,
+  startSteps,
+  stepsFor,
   type EsimProfile,
 } from "./domain";
 
@@ -50,7 +54,7 @@ describe("domain rules", () => {
     expect(esimError("INVALID_ACTIVATION_CODE")).toEqual({
       code: "INVALID_ACTIVATION_CODE",
       title: "激活码无效",
-      detail: "激活码为空，或格式不符合要求。",
+      detail: "激活码为空，或不符合 LPA 激活码格式。",
       recovery: "核对激活码后重新输入。",
     });
   });
@@ -60,14 +64,40 @@ describe("domain rules", () => {
     expect(parseEsimError("NETWORK").code).toBe("NETWORK");
   });
 
-  it("accepts activation codes in the allowed shape", () => {
-    expect(isActivationCode("LPA:1$SMDP.EXAMPLE$MATCH")).toBe(false);
-    expect(isActivationCode("ABCD-1234")).toBe(true);
+  it("maps provisional host codes onto UI codes", () => {
+    expect(parseEsimError({ code: "PROVISIONAL_TIMEOUT" }).code).toBe("NETWORK");
+  });
+
+  it("accepts LPA activation codes and rejects the old demo shape", () => {
+    expect(isActivationCode("LPA:1$SMDP.EXAMPLE$MATCH")).toBe(true);
+    expect(isActivationCode("1$smdp.example.com$HKS-DEMO-01")).toBe(true);
+    expect(isActivationCode("ABCD-1234")).toBe(false);
     expect(isActivationCode("short")).toBe(false);
   });
 
   it("returns English copy when locale is en", () => {
     expect(profileStateLabel(active, "en")).toBe("Active");
     expect(esimError("NETWORK", "en").title).toBe("Network unavailable");
+  });
+
+  it("starts a switch on the first progress step", () => {
+    expect(stepsFor("switch")).toEqual([
+      "dispatch",
+      "authenticate",
+      "write",
+      "route",
+      "refresh",
+    ]);
+    expect(startSteps("switch")[0]).toEqual({
+      id: "dispatch",
+      status: "running",
+    });
+  });
+
+  it("advances and fails progress steps", () => {
+    const advanced = advanceSteps(startSteps("switch"), "authenticate");
+    expect(advanced[0]?.status).toBe("done");
+    expect(advanced[1]?.status).toBe("running");
+    expect(failSteps(advanced)[1]?.status).toBe("failed");
   });
 });

@@ -3,11 +3,20 @@ import {
   isActivationCode,
   parseIccid,
   parseProfileId,
+  stepsFor,
+  type EsimErrorCode,
   type EsimProfile,
+  type OperationKind,
+  type OperationStepId,
   type ProfileId,
-} from "@hks/ui";
+} from "./domain";
+import type { EsimSdkAdapter, OperationProgress } from "./headless";
 
-export type DemoScene = "ready" | "empty" | "load-failed";
+export type MockScene = "ready" | "empty" | "load-failed";
+
+export type MockEsimAdapterOptions = {
+  stepMs?: number;
+};
 
 const SEED: EsimProfile[] = [
   {
@@ -42,13 +51,21 @@ function wait(ms: number): Promise<void> {
   });
 }
 
-export class MockEsimSdk {
+function failStepFor(kind: OperationKind): OperationStepId {
+  return kind === "disable" ? "write" : "authenticate";
+}
+
+export class MockEsimAdapter implements EsimSdkAdapter {
   private profiles: EsimProfile[] = SEED.map((profile) => ({ ...profile }));
-  failNext = false;
+  private scene: MockScene = "ready";
+  private stepMs: number;
+  injectCode: EsimErrorCode | null = null;
 
-  constructor(private scene: DemoScene = "ready") {}
+  constructor(options: MockEsimAdapterOptions = {}) {
+    this.stepMs = options.stepMs ?? 480;
+  }
 
-  setScene(scene: DemoScene) {
+  setScene(scene: MockScene) {
     this.scene = scene;
     if (scene === "ready") {
       this.profiles = SEED.map((profile) => ({ ...profile }));
@@ -59,15 +76,19 @@ export class MockEsimSdk {
   }
 
   async listProfiles(): Promise<EsimProfile[]> {
-    await wait(400);
+    await wait(Math.min(this.stepMs, 300));
+    this.throwIfInjected();
     if (this.scene === "load-failed") {
       throw esimError("LOAD_FAILED");
     }
     return this.profiles.map((profile) => ({ ...profile }));
   }
 
-  async enable(id: ProfileId): Promise<EsimProfile[]> {
-    return this.run(id, (profile) => {
+  async enable(
+    id: ProfileId,
+    progress?: OperationProgress,
+  ): Promise<EsimProfile[]> {
+    return this.run("enable", id, progress, (profile) => {
       if (profile.state === "enabled") {
         throw esimError("ALREADY_ENABLED");
       }
@@ -75,8 +96,11 @@ export class MockEsimSdk {
     });
   }
 
-  async disable(id: ProfileId): Promise<EsimProfile[]> {
-    return this.run(id, (profile) => {
+  async disable(
+    id: ProfileId,
+    progress?: OperationProgress,
+  ): Promise<EsimProfile[]> {
+    return this.run("disable", id, progress, (profile) => {
       if (profile.active) {
         throw esimError("SWITCH_BLOCKED");
       }
@@ -87,8 +111,11 @@ export class MockEsimSdk {
     });
   }
 
-  async switchTo(id: ProfileId): Promise<EsimProfile[]> {
-    return this.run(id, (profile) => {
+  async switchTo(
+    id: ProfileId,
+    progress?: OperationProgress,
+  ): Promise<EsimProfile[]> {
+    return this.run("switch", id, progress, (profile) => {
       if (profile.active) {
         throw esimError("SWITCH_BLOCKED");
       }
@@ -104,17 +131,22 @@ export class MockEsimSdk {
     });
   }
 
-  async download(activationCode: string): Promise<EsimProfile[]> {
-    await wait(600);
-    this.throwIfForced();
+  async download(
+    activationCode: string,
+    progress?: OperationProgress,
+  ): Promise<EsimProfile[]> {
+    await this.playStep("dispatch", progress);
     if (!isActivationCode(activationCode)) {
       throw esimError("INVALID_ACTIVATION_CODE");
     }
+    if (activationCode.toUpperCase().includes("REJECT")) {
+      throw esimError("DOWNLOAD_REJECTED");
+    }
+    await this.playRemaining("download", "dispatch", progress);
     const nextIndex = this.profiles.length + 1;
-    const iccid = parseIccid(`89860912345678901${String(nextIndex).padStart(2, "0")}`);
     this.profiles.push({
       id: parseProfileId(`profile-new-${nextIndex}`),
-      iccid,
+      iccid: parseIccid(`89860912345678901${String(nextIndex).padStart(2, "0")}`),
       nickname: `新码号 ${nextIndex}`,
       provider: "下载配置",
       state: "disabled",
@@ -125,25 +157,54 @@ export class MockEsimSdk {
   }
 
   private async run(
+    kind: OperationKind,
     id: ProfileId,
+    progress: OperationProgress | undefined,
     mutate: (profile: EsimProfile) => void,
   ): Promise<EsimProfile[]> {
-    await wait(600);
-    this.throwIfForced();
+    await this.playStep("dispatch", progress);
     const profile = this.profiles.find((item) => item.id === id);
     if (!profile) {
       throw esimError("PROFILE_NOT_FOUND");
     }
+    await this.playRemaining(kind, "dispatch", progress);
     mutate(profile);
     return this.profiles.map((item) => ({ ...item }));
   }
 
-  private throwIfForced() {
-    if (!this.failNext) {
+  private async playRemaining(
+    kind: OperationKind,
+    after: OperationStepId,
+    progress?: OperationProgress,
+  ) {
+    const steps = stepsFor(kind);
+    const start = steps.indexOf(after) + 1;
+    for (const step of steps.slice(start)) {
+      await this.playStep(step, progress);
+      this.throwIfInjectedAt(kind, step);
+    }
+  }
+
+  private async playStep(
+    step: OperationStepId,
+    progress?: OperationProgress,
+  ) {
+    progress?.report(step);
+    await wait(this.stepMs);
+  }
+
+  private throwIfInjectedAt(kind: OperationKind, step: OperationStepId) {
+    if (this.injectCode && step === failStepFor(kind)) {
+      this.throwIfInjected();
+    }
+  }
+
+  private throwIfInjected() {
+    if (!this.injectCode) {
       return;
     }
-    this.failNext = false;
-    throw esimError("NETWORK");
+    const code = this.injectCode;
+    this.injectCode = null;
+    throw esimError(code);
   }
 }
-

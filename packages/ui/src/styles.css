@@ -13,7 +13,7 @@
 .hks-btn {
   border: 1px solid transparent;
   border-radius: var(--hks-radius-sm);
-  min-height: 36px;
+  min-height: 44px;
   padding: 0 14px;
   font-size: 14px;
   cursor: pointer;
@@ -44,8 +44,9 @@
 }
 
 .hks-btn-danger {
-  background: var(--hks-danger);
-  color: #fff;
+  background: var(--hks-surface);
+  color: var(--hks-danger);
+  border-color: var(--hks-danger);
 }
 
 .hks-btn-ghost {
@@ -56,10 +57,18 @@
 .hks-badge {
   display: inline-flex;
   align-items: center;
+  gap: 6px;
   border-radius: 999px;
   padding: 2px 8px;
   font-size: 12px;
   line-height: 18px;
+}
+
+.hks-status-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
 }
 
 .hks-badge-neutral {
@@ -272,4 +281,92 @@
 .hks-confirm-target {
   color: var(--hks-muted);
   font-size: 13px;
+}
+
+.hks-progress {
+  display: grid;
+  gap: var(--hks-space-sm);
+  margin-top: var(--hks-space-md);
+}
+
+.hks-progress-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 13px;
+  color: var(--hks-muted);
+}
+
+.hks-progress-track {
+  height: 6px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--hks-line);
+}
+
+.hks-progress-track span {
+  display: block;
+  height: 100%;
+  background: var(--hks-brand);
+  transition: width 0.2s ease;
+}
+
+.hks-steps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+
+.hks-step {
+  display: grid;
+  grid-template-columns: 12px 1fr auto;
+  gap: 8px;
+  align-items: center;
+  color: var(--hks-muted);
+  font-size: 13px;
+}
+
+.hks-step em {
+  font-style: normal;
+  font-size: 12px;
+}
+
+.hks-step-mark {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--hks-line);
+}
+
+.hks-step.is-running {
+  color: var(--hks-ink);
+}
+
+.hks-step.is-running .hks-step-mark {
+  background: var(--hks-brand);
+  box-shadow: 0 0 0 4px rgb(180 35 24 / 12%);
+}
+
+.hks-step.is-done {
+  color: var(--hks-ok);
+}
+
+.hks-step.is-done .hks-step-mark {
+  background: var(--hks-ok);
+}
+
+.hks-step.is-failed {
+  color: var(--hks-danger);
+}
+
+.hks-step.is-failed .hks-step-mark {
+  background: var(--hks-danger);
+}
+
+.hks-card .hks-progress + .hks-alert,
+.hks-card .hks-alert + .hks-progress,
+.hks-card .hks-spinner + .hks-progress {
+  margin-top: var(--hks-space-md);
 }

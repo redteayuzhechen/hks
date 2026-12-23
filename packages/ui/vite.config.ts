@@ -5,14 +5,17 @@ export default defineConfig({
   plugins: [react()],
   build: {
     lib: {
-      entry: "src/index.ts",
+      entry: {
+        index: "src/index.ts",
+        mock: "src/mock.ts",
+      },
       formats: ["es"],
-      fileName: "index",
     },
     rollupOptions: {
       external: ["react", "react-dom", "react/jsx-runtime"],
       output: {
         assetFileNames: "styles.css",
+        entryFileNames: "[name].js",
       },
     },
     cssCodeSplit: false,

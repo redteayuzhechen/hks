@@ -12,27 +12,28 @@ body {
 .app-shell {
   min-height: 100vh;
   display: grid;
-  grid-template-columns: 240px 1fr;
+  grid-template-columns: 220px 1fr;
 }
 
 .app-nav {
-  background: #12202b;
-  color: #fff;
-  padding: 24px 16px;
+  background: var(--hks-surface);
+  color: var(--hks-ink);
+  padding: 20px 12px;
   display: flex;
   flex-direction: column;
-  gap: 24px;
+  gap: 20px;
+  border-right: 1px solid var(--hks-line);
 }
 
 .app-nav h1 {
   margin: 6px 0 0;
-  font-size: 18px;
+  font-size: 16px;
   line-height: 1.4;
 }
 
 .app-nav nav {
   display: grid;
-  gap: 8px;
+  gap: 4px;
 }
 
 .app-nav button,
@@ -48,11 +49,12 @@ body {
 }
 
 .app-nav button.is-on {
-  background: rgb(255 255 255 / 12%);
+  background: #f8e8e6;
+  color: var(--hks-brand);
 }
 
 .app-main {
-  padding: 24px;
+  padding: 20px 24px 32px;
   display: grid;
   gap: 16px;
   align-content: start;
@@ -82,7 +84,7 @@ body {
 
 .demo-kicker {
   margin: 0;
-  color: #f0b4ae;
+  color: var(--hks-brand);
   font-size: 13px;
   letter-spacing: 0.08em;
 }
@@ -109,7 +111,11 @@ body {
 
 .kpi-grid p,
 .overview p,
-.profile-summary p {
+.profile-summary p,
+.muted,
+.device-eid,
+.device-meta dt,
+.activity-row p {
   margin: 0;
   color: var(--hks-muted);
 }
@@ -123,7 +129,8 @@ body {
 .overview,
 .demo-side,
 .catalog,
-.catalog-stack {
+.catalog-stack,
+.console {
   display: grid;
   gap: 16px;
 }
@@ -132,7 +139,10 @@ body {
 .demo-scene,
 .catalog-row,
 .demo-download,
-.profile-summary {
+.profile-summary,
+.device-head-top,
+.device-title,
+.activity-row {
   display: flex;
   gap: 8px;
   flex-wrap: wrap;
@@ -140,7 +150,9 @@ body {
 }
 
 .demo-toolbar,
-.profile-summary {
+.profile-summary,
+.device-head-top,
+.activity-row {
   justify-content: space-between;
 }
 
@@ -153,8 +165,15 @@ body {
 .catalog h2,
 .overview h2,
 .assistant h2,
-.history-table {
+.history-table,
+.console h2,
+.device-title h2 {
   margin: 0 0 12px;
+}
+
+.device-title h2,
+.console .demo-toolbar h2 {
+  margin: 0;
 }
 
 .demo-selected,
@@ -167,10 +186,24 @@ body {
   margin-top: 12px;
 }
 
-.demo-check {
+.demo-check,
+.demo-field {
   display: flex;
   gap: 8px;
   align-items: center;
+}
+
+.demo-field {
+  flex-direction: column;
+  align-items: stretch;
+  margin-top: 12px;
+}
+
+.demo-field select {
+  min-height: 44px;
+  border: 1px solid var(--hks-line);
+  border-radius: 6px;
+  padding: 0 10px;
 }
 
 .plain-list {
@@ -193,6 +226,64 @@ body {
   font-size: 14px;
 }
 
+.device-title {
+  margin-bottom: 6px;
+}
+
+.device-meta {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+  margin: 16px 0 0;
+}
+
+.device-meta dd {
+  margin: 4px 0 0;
+  font-size: 13px;
+}
+
+.demo-side .profile-summary {
+  margin-bottom: 12px;
+}
+
+.activity-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+
+.activity-row {
+  width: 100%;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--hks-line);
+}
+
+.activity-row.is-live {
+  padding: 10px 12px;
+  margin-bottom: 8px;
+  border: 1px solid #efd59a;
+  border-radius: 8px;
+  background: var(--hks-warn-bg);
+}
+
+.activity-list details summary {
+  cursor: pointer;
+  list-style: none;
+}
+
+.activity-list details summary::-webkit-details-marker {
+  display: none;
+}
+
+.activity-steps {
+  margin: 0 0 8px;
+  padding-left: 18px;
+  color: var(--hks-muted);
+  font-size: 13px;
+}
+
 .code-block {
   margin: 0;
   padding: 12px;
@@ -212,7 +303,8 @@ body {
   .app-shell,
   .demo-grid,
   .kpi-grid,
-  .overview-grid {
+  .overview-grid,
+  .device-meta {
     grid-template-columns: 1fr;
   }
 }

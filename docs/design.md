@@ -11,9 +11,11 @@
 ## 模块
 
 ```
-packages/tokens   颜色、间距、字体、圆角
-packages/ui       领域类型、错误码、基础组件、eSIM 组件
-apps/demo         模拟 SDK、控制台、组件目录
+packages/tokens     颜色、间距、字体、圆角
+packages/contract   错误码和文案合同
+packages/ui         组件、adapter、headless hook
+apps/demo           标准 Demo
+apps/integration-demo  第二个消费方
 ```
 
 `@hks/ui` 不调用 SDK。它只接收数据和回调。网络、AIDL、OpenAPI 留在宿主里。
@@ -40,9 +42,11 @@ apps/demo         模拟 SDK、控制台、组件目录
 
 - `idle`
 - `confirming`
-- `running`
-- `succeeded`
-- `failed`
+- `running`，并带上当前步骤列表
+- `succeeded`，步骤全部完成
+- `failed`，失败步骤标出
+
+切卡步骤是：下发指令、运营商鉴权、写卡激活、切换路由、刷新列表。宿主通过 adapter 的 `progress.report` 推进步骤。
 
 错误码是封闭集合。每个错误码对应标题、说明、处理建议。
 
@@ -52,16 +56,18 @@ apps/demo         模拟 SDK、控制台、组件目录
 
 业务组件：`ProfileStatusBadge`、`ProfileList`、`OperationConfirmDialog`、`OperationFeedback`、`ErrorPanel`。
 
+`OperationFeedback` 在运行中展示步骤进度。成功或失败后仍保留步骤结果，方便看出停在哪一步。
+
 `ProfileList` 自己处理加载、空态、错误、列表四种展示。调用方只传数据和状态。
 
 ## Demo 状态
 
-控制台持有码号列表和当前操作。用户点操作后进入 `confirming`。确认后进入 `running`，调用模拟 SDK。成功后刷新列表并进入 `succeeded`。失败进入 `failed`，保留错误码。
+控制台持有码号列表和当前操作。用户点操作后进入 `confirming`。确认后进入 `running`，模拟 SDK 按步骤回报进度。成功后刷新列表并进入 `succeeded`。失败进入 `failed`，保留错误码和失败步骤。最近任务留在控制台，不必先跳到操作记录页。
 
-支持侧可以用页面上的“下次操作失败”开关，稳定复现失败路径。
+支持侧可以注入错误码。选中后，下一次加载或操作失败一次。
 
 ## 视觉
 
-浅色运维台风格。主色用深红，状态色区分启用、停用、失败。卡号用等宽字体。当前在用卡用左侧主色条标出。
+浅色运维台风格。主色暂用深红 `#b42318`，危险按钮用红色描边，避免和主按钮填色相同。卡号用等宽字体。当前在用卡用左侧主色条标出。
 
-没有官方品牌手册，第一版令牌是可替换的起点，不是最终品牌定稿。
+没有官方品牌手册。主色是暂定值，不是品牌定稿。

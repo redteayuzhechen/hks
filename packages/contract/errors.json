@@ -1,0 +1,123 @@
+{
+  "version": 1,
+  "note": "hostCodes are provisional placeholders until the SDK, AIDL, and OpenAPI owners publish the official mapping.",
+  "errors": {
+    "NETWORK": {
+      "hostCodes": ["PROVISIONAL_NETWORK", "PROVISIONAL_TIMEOUT"],
+      "zh": {
+        "title": "网络不可用",
+        "detail": "当前无法连上 eSIM 服务。",
+        "recovery": "检查车机或主机网络后重试。"
+      },
+      "en": {
+        "title": "Network unavailable",
+        "detail": "The eSIM service cannot be reached.",
+        "recovery": "Check the vehicle or host network, then retry."
+      }
+    },
+    "PROFILE_NOT_FOUND": {
+      "hostCodes": ["PROVISIONAL_PROFILE_NOT_FOUND"],
+      "zh": {
+        "title": "找不到码号",
+        "detail": "这张码号已不在当前设备上。",
+        "recovery": "刷新码号列表后再操作。"
+      },
+      "en": {
+        "title": "Profile not found",
+        "detail": "This profile is no longer on the device.",
+        "recovery": "Reload the profile list, then retry."
+      }
+    },
+    "ALREADY_ENABLED": {
+      "hostCodes": ["PROVISIONAL_ALREADY_ENABLED"],
+      "zh": {
+        "title": "码号已启用",
+        "detail": "这张码号已经处于启用状态。",
+        "recovery": "刷新列表，确认当前状态。"
+      },
+      "en": {
+        "title": "Profile already enabled",
+        "detail": "This profile is already enabled.",
+        "recovery": "Reload the list and confirm the current state."
+      }
+    },
+    "ALREADY_DISABLED": {
+      "hostCodes": ["PROVISIONAL_ALREADY_DISABLED"],
+      "zh": {
+        "title": "码号已停用",
+        "detail": "这张码号已经处于停用状态。",
+        "recovery": "刷新列表，确认当前状态。"
+      },
+      "en": {
+        "title": "Profile already disabled",
+        "detail": "This profile is already disabled.",
+        "recovery": "Reload the list and confirm the current state."
+      }
+    },
+    "SWITCH_BLOCKED": {
+      "hostCodes": ["PROVISIONAL_SWITCH_BLOCKED"],
+      "zh": {
+        "title": "无法切卡",
+        "detail": "当前条件不允许切换到这张码号。",
+        "recovery": "确认目标码号可用后重试。"
+      },
+      "en": {
+        "title": "Switch blocked",
+        "detail": "The current conditions do not allow switching to this profile.",
+        "recovery": "Confirm the target profile is available, then retry."
+      }
+    },
+    "DOWNLOAD_REJECTED": {
+      "hostCodes": ["PROVISIONAL_DOWNLOAD_REJECTED"],
+      "zh": {
+        "title": "下载被拒绝",
+        "detail": "服务端拒绝了这次码号下载。",
+        "recovery": "核对激活码和套餐状态后重试。"
+      },
+      "en": {
+        "title": "Download rejected",
+        "detail": "The service rejected this profile download.",
+        "recovery": "Check the activation code and plan status, then retry."
+      }
+    },
+    "INVALID_ACTIVATION_CODE": {
+      "hostCodes": ["PROVISIONAL_INVALID_ACTIVATION_CODE"],
+      "zh": {
+        "title": "激活码无效",
+        "detail": "激活码为空，或不符合 LPA 激活码格式。",
+        "recovery": "核对激活码后重新输入。"
+      },
+      "en": {
+        "title": "Invalid activation code",
+        "detail": "The activation code is empty or is not a valid LPA activation code.",
+        "recovery": "Check the activation code and enter it again."
+      }
+    },
+    "LOAD_FAILED": {
+      "hostCodes": ["PROVISIONAL_LOAD_FAILED"],
+      "zh": {
+        "title": "码号列表加载失败",
+        "detail": "暂时读不到设备上的码号。",
+        "recovery": "检查 SDK 连接后重新加载。"
+      },
+      "en": {
+        "title": "Profile list failed to load",
+        "detail": "The profiles on this device cannot be read right now.",
+        "recovery": "Check the SDK connection, then reload."
+      }
+    },
+    "UNKNOWN": {
+      "hostCodes": [],
+      "zh": {
+        "title": "操作失败",
+        "detail": "发生了未分类的错误。",
+        "recovery": "记录错误码后联系支持，并用标准 Demo 复现。"
+      },
+      "en": {
+        "title": "Operation failed",
+        "detail": "An unclassified error occurred.",
+        "recovery": "Record the error code, contact support, and reproduce it in the standard demo."
+      }
+    }
+  }
+}

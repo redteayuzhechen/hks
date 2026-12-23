@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { AssistantPanel } from "./AssistantPanel";
 import { DEMO_COPY } from "./i18n";
 import { CatalogPage } from "./pages/CatalogPage";
@@ -10,10 +10,41 @@ import { DemoProvider, useDemoStore } from "./store";
 
 type Page = "overview" | "console" | "catalog" | "history" | "integration";
 
+function pageFromHash(): Page {
+  const hash = window.location.hash.replace(/^#\/?/, "");
+  const name = hash.split("?")[0];
+  if (
+    name === "console" ||
+    name === "catalog" ||
+    name === "history" ||
+    name === "integration"
+  ) {
+    return name;
+  }
+  return "overview";
+}
+
 function Shell() {
   const { locale, setLocale } = useDemoStore();
   const copy = DEMO_COPY[locale];
-  const [page, setPage] = useState<Page>("overview");
+  const [page, setPage] = useState<Page>(pageFromHash);
+
+  useEffect(() => {
+    const onHash = () => setPage(pageFromHash());
+    window.addEventListener("hashchange", onHash);
+    if (!window.location.hash) {
+      window.location.hash = "#/overview";
+    }
+    return () => window.removeEventListener("hashchange", onHash);
+  }, []);
+
+  function go(next: Page) {
+    const query = window.location.hash.includes("?")
+      ? window.location.hash.slice(window.location.hash.indexOf("?"))
+      : "";
+    window.location.hash = `#/${next}${query}`;
+    setPage(next);
+  }
 
   const items: { id: Page; label: string }[] = [
     { id: "overview", label: copy.overview },
@@ -36,7 +67,7 @@ function Shell() {
               key={item.id}
               type="button"
               className={page === item.id ? "is-on" : ""}
-              onClick={() => setPage(item.id)}
+              onClick={() => go(item.id)}
             >
               {item.label}
             </button>

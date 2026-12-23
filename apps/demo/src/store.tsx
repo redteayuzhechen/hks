@@ -7,16 +7,15 @@ import {
   type ReactNode,
 } from "react";
 import {
+  ESIM_ERROR_CODES,
   esimError,
-  parseEsimError,
+  useEsimOperation,
   type EsimErrorCode,
-  type EsimProfile,
   type Locale,
   type OperationKind,
-  type OperationPhase,
-  type ProfileListStatus,
+  type OperationStep,
 } from "@hks/ui";
-import { MockEsimSdk, type DemoScene } from "./mockSdk";
+import { MockEsimAdapter, type MockScene } from "@hks/ui/mock";
 
 export type HistoryItem = {
   id: string;
@@ -25,165 +24,172 @@ export type HistoryItem = {
   result: "succeeded" | "failed";
   profileName?: string;
   errorCode?: EsimErrorCode;
+  steps?: OperationStep[];
 };
 
-type DemoStore = {
+type DemoStore = ReturnType<typeof useEsimOperation> & {
   locale: Locale;
   setLocale: (locale: Locale) => void;
-  scene: DemoScene;
-  listStatus: ProfileListStatus;
-  selectedId?: string;
-  setSelectedId: (id: string) => void;
-  phase: OperationPhase;
-  setPhase: (phase: OperationPhase) => void;
-  failNext: boolean;
-  setFailNext: (value: boolean) => void;
+  scene: MockScene;
+  injectCode: EsimErrorCode | "";
+  setInjectCode: (code: EsimErrorCode | "") => void;
   history: HistoryItem[];
-  load: (scene: DemoScene) => Promise<void>;
+  load: (scene: MockScene, record?: boolean) => Promise<void>;
   runConfirmed: (activationCode: string) => Promise<void>;
+  reproUrl: string;
 };
 
 const StoreContext = createContext<DemoStore | null>(null);
+const HISTORY_KEY = "hks-demo-history";
 
 function stamp(): string {
   return new Date().toLocaleTimeString();
 }
 
-export function DemoProvider({ children }: { children: ReactNode }) {
-  const sdk = useMemo(() => new MockEsimSdk("ready"), []);
-  const [locale, setLocale] = useState<Locale>("zh");
-  const [scene, setScene] = useState<DemoScene>("ready");
-  const [listStatus, setListStatus] = useState<ProfileListStatus>({
-    kind: "loading",
-  });
-  const [selectedId, setSelectedId] = useState<string>();
-  const [phase, setPhase] = useState<OperationPhase>({ status: "idle" });
-  const [failNext, setFailNext] = useState(false);
-  const [history, setHistory] = useState<HistoryItem[]>([]);
-
-  async function load(nextScene: DemoScene, record = true) {
-    sdk.setScene(nextScene);
-    setScene(nextScene);
-    setListStatus({ kind: "loading" });
-    setPhase({ status: "idle" });
-    try {
-      const profiles = await sdk.listProfiles();
-      setListStatus({ kind: "ready", profiles });
-      setSelectedId(profiles.find((profile) => profile.active)?.id ?? profiles[0]?.id);
-      if (record) {
-        setHistory((items) => [
-          {
-            id: `${Date.now()}-load`,
-            at: stamp(),
-            kind: "load",
-            result: "succeeded",
-          },
-          ...items,
-        ]);
-      }
-    } catch (error) {
-      const parsed = parseEsimError(error, locale);
-      setListStatus({ kind: "error", error: parsed });
-      if (record) {
-        setHistory((items) => [
-          {
-            id: `${Date.now()}-load`,
-            at: stamp(),
-            kind: "load",
-            result: "failed",
-            errorCode: parsed.code,
-          },
-          ...items,
-        ]);
-      }
+function readHistory(): HistoryItem[] {
+  try {
+    const raw = window.localStorage.getItem(HISTORY_KEY);
+    if (!raw) {
+      return [];
     }
+    const parsed: unknown = JSON.parse(raw);
+    return Array.isArray(parsed) ? (parsed as HistoryItem[]) : [];
+  } catch {
+    return [];
   }
+}
+
+function readQuery() {
+  const hash = window.location.hash.replace(/^#/, "");
+  const query = hash.includes("?") ? hash.slice(hash.indexOf("?") + 1) : "";
+  return new URLSearchParams(query);
+}
+
+export function DemoProvider({ children }: { children: ReactNode }) {
+  const adapter = useMemo(() => new MockEsimAdapter(), []);
+  const [locale, setLocale] = useState<Locale>("zh");
+  const [scene, setScene] = useState<MockScene>("ready");
+  const [injectCode, setInjectCode] = useState<EsimErrorCode | "">("");
+  const [history, setHistory] = useState<HistoryItem[]>(() => readHistory());
+  const operation = useEsimOperation(adapter, locale);
 
   useEffect(() => {
-    void load("ready", false);
-  }, []);
+    window.localStorage.setItem(HISTORY_KEY, JSON.stringify(history));
+  }, [history]);
 
   useEffect(() => {
-    setListStatus((status) =>
-      status.kind === "error"
-        ? { kind: "error", error: esimError(status.error.code, locale) }
-        : status,
-    );
-    setPhase((current) =>
+    operation.setPhase((current) =>
       current.status === "failed"
         ? { ...current, error: esimError(current.error.code, locale) }
         : current,
     );
   }, [locale]);
 
-  async function runConfirmed(activationCode: string) {
-    if (phase.status !== "confirming") {
-      return;
+  async function load(nextScene: MockScene, record = true) {
+    adapter.setScene(nextScene);
+    setScene(nextScene);
+    operation.cancel();
+    if (injectCode) {
+      adapter.injectCode = injectCode;
+      setInjectCode("");
     }
-    const { kind, profileId } = phase;
-    const selected =
-      listStatus.kind === "ready"
-        ? listStatus.profiles.find((profile) => profile.id === profileId)
-        : undefined;
-    setPhase({ status: "running", kind, profileId });
-    sdk.failNext = failNext;
-    setFailNext(false);
-    try {
-      let profiles: EsimProfile[];
-      if (kind === "download") {
-        profiles = await sdk.download(activationCode);
-      } else if (!profileId) {
-        throw parseEsimError("PROFILE_NOT_FOUND", locale);
-      } else if (kind === "enable") {
-        profiles = await sdk.enable(profileId);
-      } else if (kind === "disable") {
-        profiles = await sdk.disable(profileId);
-      } else {
-        profiles = await sdk.switchTo(profileId);
-      }
-      setListStatus({ kind: "ready", profiles });
-      setPhase({ status: "succeeded", kind });
+    await operation.reload();
+    if (record) {
       setHistory((items) => [
         {
-          id: `${Date.now()}-${kind}`,
+          id: `${Date.now()}-load`,
           at: stamp(),
-          kind,
-          result: "succeeded",
-          profileName: selected?.nickname,
-        },
-        ...items,
-      ]);
-    } catch (error) {
-      const parsed = parseEsimError(error, locale);
-      setPhase({ status: "failed", kind, error: parsed });
-      setHistory((items) => [
-        {
-          id: `${Date.now()}-${kind}`,
-          at: stamp(),
-          kind,
-          result: "failed",
-          profileName: selected?.nickname,
-          errorCode: parsed.code,
+          kind: "load",
+          result:
+            nextScene === "load-failed" || injectCode ? "failed" : "succeeded",
+          errorCode:
+            nextScene === "load-failed"
+              ? "LOAD_FAILED"
+              : injectCode || undefined,
         },
         ...items,
       ]);
     }
   }
 
+  useEffect(() => {
+    let appliedQuery: string | null = null;
+    const applyQuery = () => {
+      const query = readQuery();
+      const serialized = query.toString();
+      if (appliedQuery === serialized) {
+        return;
+      }
+      const firstApply = appliedQuery === null;
+      appliedQuery = serialized;
+      if (!serialized) {
+        if (firstApply) {
+          void load("ready", false);
+        }
+        return;
+      }
+      const nextLocale: Locale = query.get("lang") === "en" ? "en" : "zh";
+      const nextScene: MockScene =
+        query.get("scene") === "empty" || query.get("scene") === "load-failed"
+          ? (query.get("scene") as MockScene)
+          : "ready";
+      const nextCode = query.get("code");
+      setLocale(nextLocale);
+      setInjectCode(
+        ESIM_ERROR_CODES.some((code) => code === nextCode)
+          ? (nextCode as EsimErrorCode)
+          : "",
+      );
+      if (nextCode && ESIM_ERROR_CODES.some((code) => code === nextCode)) {
+        adapter.injectCode = nextCode as EsimErrorCode;
+      }
+      void load(nextScene, false);
+    };
+    applyQuery();
+    window.addEventListener("hashchange", applyQuery);
+    return () => window.removeEventListener("hashchange", applyQuery);
+  }, []);
+
+  async function runConfirmed(activationCode: string) {
+    if (operation.phase.status !== "confirming") {
+      return;
+    }
+    if (injectCode) {
+      adapter.injectCode = injectCode;
+      setInjectCode("");
+    }
+    const selectedName = operation.selected?.nickname;
+    const result = await operation.confirm(activationCode);
+    if (!result) {
+      return;
+    }
+    setHistory((items) => [
+      {
+        id: `${Date.now()}-${result.kind}`,
+        at: stamp(),
+        kind: result.kind,
+        result: result.ok ? "succeeded" : "failed",
+        profileName: selectedName,
+        errorCode: result.ok ? undefined : result.error.code,
+        steps: result.steps,
+      },
+      ...items,
+    ]);
+  }
+
+  const reproUrl = `${window.location.origin}${window.location.pathname}#/console?scene=${scene}&code=${injectCode}&lang=${locale}`;
+
   const value: DemoStore = {
+    ...operation,
     locale,
     setLocale,
     scene,
-    listStatus,
-    selectedId,
-    setSelectedId,
-    phase,
-    setPhase,
-    failNext,
-    setFailNext,
+    injectCode,
+    setInjectCode,
     history,
     load,
     runConfirmed,
+    reproUrl,
   };
 
   return <StoreContext.Provider value={value}>{children}</StoreContext.Provider>;

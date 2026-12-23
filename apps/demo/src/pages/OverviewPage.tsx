@@ -1,17 +1,19 @@
-import { Card, ProfileStatusBadge } from "@hks/ui";
-import { DEMO_COPY } from "../i18n";
+import { Badge, Card, ProfileStatusBadge, esimError } from "@hks/ui";
+import { DEMO_COPY, kindLabel } from "../i18n";
 import { useDemoStore } from "../store";
 
 export function OverviewPage() {
-  const { locale, listStatus, history } = useDemoStore();
+  const { locale, listStatus, history, phase, selected } = useDemoStore();
   const copy = DEMO_COPY[locale];
   const profiles = listStatus.kind === "ready" ? listStatus.profiles : [];
   const active = profiles.find((profile) => profile.active);
-  const lastFailed = history.find((item) => item.result === "failed");
+  const latest = history[0];
   const risks = [
     listStatus.kind === "ready" && !active ? copy.noActive : null,
-    lastFailed ? `${copy.lastFailed} · ${lastFailed.errorCode ?? ""}` : null,
-    listStatus.kind === "error" ? listStatus.error.title : null,
+    listStatus.kind === "error" ? esimError(listStatus.error.code, locale).title : null,
+    latest?.result === "failed"
+      ? `${copy.lastFailed}${latest.errorCode ? ` · ${latest.errorCode}` : ""}`
+      : null,
   ].filter((item): item is string => Boolean(item));
 
   return (
@@ -51,15 +53,36 @@ export function OverviewPage() {
         </Card>
         <Card>
           <h3>{copy.recent}</h3>
-          {history.length === 0 ? (
+          {phase.status === "running" ? (
+            <div className="activity-row is-live">
+              <div>
+                <strong>
+                  {kindLabel(phase.kind, locale)}
+                  {selected ? ` · ${selected.nickname}` : ""}
+                </strong>
+              </div>
+              <Badge tone="warn">{copy.running}</Badge>
+            </div>
+          ) : null}
+          {history.length === 0 && phase.status !== "running" ? (
             <p>{copy.emptyHistory}</p>
           ) : (
-            <ul className="plain-list">
+            <ul className="activity-list">
               {history.slice(0, 5).map((item) => (
-                <li key={item.id}>
-                  {item.at} · {item.kind} ·{" "}
-                  {item.result === "succeeded" ? copy.succeeded : copy.failed}
-                  {item.profileName ? ` · ${item.profileName}` : ""}
+                <li key={item.id} className="activity-row">
+                  <div>
+                    <strong>
+                      {kindLabel(item.kind, locale)}
+                      {item.profileName ? ` · ${item.profileName}` : ""}
+                    </strong>
+                    <p>
+                      {item.at}
+                      {item.errorCode ? ` · ${item.errorCode}` : ""}
+                    </p>
+                  </div>
+                  <Badge tone={item.result === "succeeded" ? "ok" : "danger"}>
+                    {item.result === "succeeded" ? copy.succeeded : copy.failed}
+                  </Badge>
                 </li>
               ))}
             </ul>

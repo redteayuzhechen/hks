@@ -13,13 +13,13 @@ function answer(question: string, locale: Locale): string {
   }
   if (text.includes("switch") || text.includes("切")) {
     return locale === "zh"
-      ? "在控制台选一张非在用卡，点切换，确认后等待结果。失败时可打开“下次操作失败”复现。"
-      : "In Console, select a non-active profile, click Switch, confirm, and wait. Turn on Fail the next operation to reproduce a failure.";
+      ? "在控制台选一张非在用卡，点切换并确认。进度会按步骤推进，最近任务留在同一页。失败时可打开“下次操作失败”复现。"
+      : "In Console, select a non-active profile, switch, and confirm. Progress advances step by step, and recent tasks stay on the same page. Turn on Fail the next operation to reproduce a failure.";
   }
   if (text.includes("download") || text.includes("下载") || text.includes("激活")) {
     return locale === "zh"
-      ? "激活码需为 8 到 64 位字母、数字或连字符。示例值是 DEMO-CODE-01。"
-      : "Activation codes must be 8 to 64 letters, digits, or hyphens. The sample value is DEMO-CODE-01.";
+      ? "请输入 LPA 激活码。示例值是 LPA:1$smdp.example.com$HKS-DEMO-01。"
+      : "Enter an LPA activation code. The sample value is LPA:1$smdp.example.com$HKS-DEMO-01.";
   }
   if (text.includes("profilelist") || text.includes("接入") || text.includes("integrat")) {
     return locale === "zh"

@@ -1,0 +1,14 @@
+{
+  "name": "@hks/contract",
+  "version": "0.4.0",
+  "private": false,
+  "type": "module",
+  "exports": {
+    "./errors.json": "./errors.json",
+    "./copy.json": "./copy.json"
+  },
+  "files": [
+    "errors.json",
+    "copy.json"
+  ]
+}

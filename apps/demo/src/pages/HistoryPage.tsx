@@ -1,5 +1,5 @@
-import { Card } from "@hks/ui";
-import { DEMO_COPY } from "../i18n";
+import { Badge, Card, stepLabel, stepStatusLabel } from "@hks/ui";
+import { DEMO_COPY, kindLabel } from "../i18n";
 import { useDemoStore } from "../store";
 
 export function HistoryPage() {
@@ -12,28 +12,41 @@ export function HistoryPage() {
       {history.length === 0 ? (
         <p>{copy.emptyHistory}</p>
       ) : (
-        <table className="history-table">
-          <thead>
-            <tr>
-              <th>{locale === "zh" ? "时间" : "Time"}</th>
-              <th>{locale === "zh" ? "操作" : "Action"}</th>
-              <th>{locale === "zh" ? "码号" : "Profile"}</th>
-              <th>{locale === "zh" ? "结果" : "Result"}</th>
-              <th>{locale === "zh" ? "错误码" : "Error"}</th>
-            </tr>
-          </thead>
-          <tbody>
-            {history.map((item) => (
-              <tr key={item.id}>
-                <td>{item.at}</td>
-                <td>{item.kind}</td>
-                <td>{item.profileName ?? "—"}</td>
-                <td>{item.result === "succeeded" ? copy.succeeded : copy.failed}</td>
-                <td>{item.errorCode ?? "—"}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+        <ul className="activity-list">
+          {history.map((item) => (
+            <li key={item.id}>
+              <details>
+                <summary className="activity-row">
+                  <div>
+                    <strong>
+                      {kindLabel(item.kind, locale)}
+                      {item.profileName ? ` · ${item.profileName}` : ""}
+                    </strong>
+                    <p>
+                      {item.at}
+                      {item.errorCode ? ` · ${item.errorCode}` : ""}
+                    </p>
+                  </div>
+                  <Badge tone={item.result === "succeeded" ? "ok" : "danger"}>
+                    {item.result === "succeeded" ? copy.succeeded : copy.failed}
+                  </Badge>
+                </summary>
+                {item.steps && item.steps.length > 0 ? (
+                  <ol className="activity-steps">
+                    {item.steps.map((step) => (
+                      <li key={step.id}>
+                        {stepLabel(step.id, locale)} ·{" "}
+                        {stepStatusLabel(step.status, locale)}
+                      </li>
+                    ))}
+                  </ol>
+                ) : (
+                  <p className="muted">{copy.noSteps}</p>
+                )}
+              </details>
+            </li>
+          ))}
+        </ul>
       )}
     </Card>
   );
